@@ -104,7 +104,10 @@ const LivePage = () => {
   const otherTabInStudio = useStudioTabs(inStudio);
 
   const status = statusQuery.data;
-  const room = status?.room;
+  // The host code comes from get-my-live-room, which reads the room's codes from 100ms each time;
+  // the stored copy in the status can be stale (an old code makes 100ms refuse the connection).
+  const freshHostCode = roomQuery.data?.roomCodes?.find((c) => c.role === "host" && c.enabled !== false)?.code;
+  const room = status?.room ? { ...status.room, hostCode: freshHostCode ?? status.room.hostCode } : status?.room;
   const session = status?.session;
   const isLive = Boolean(session);
   const now = useNow(isLive);
