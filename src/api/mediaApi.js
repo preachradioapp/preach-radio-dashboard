@@ -64,10 +64,27 @@ export const mediaApi = baseApi.injectEndpoints({
       query: () => ({ url: "/live-stream/create-streaming-room", method: "POST" }),
       invalidatesTags: [TAGS.Live],
     }),
+    // Live state verified with 100ms: session, host presence / rejoin window, viewers, recording.
+    getStudioStatus: build.query({
+      query: () => "/live-stream/status",
+      transformResponse: unwrapData,
+      providesTags: [TAGS.Live],
+    }),
+    updateStudioDetails: build.mutation({
+      query: (body) => ({ url: "/live-stream/details", method: "PATCH", body }),
+      invalidatesTags: [TAGS.Live],
+    }),
+    endBroadcast: build.mutation({
+      query: () => ({ url: "/live-stream/end", method: "POST" }),
+      invalidatesTags: [TAGS.Live],
+    }),
   }),
 });
 
 export const {
+  useGetStudioStatusQuery,
+  useUpdateStudioDetailsMutation,
+  useEndBroadcastMutation,
   useGetPodcastsQuery,
   useGetPodcastQuery,
   useCreatePodcastMutation,

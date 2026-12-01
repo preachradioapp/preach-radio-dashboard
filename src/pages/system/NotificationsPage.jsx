@@ -24,7 +24,8 @@ const NotificationsPage = () => {
   const run = useAction();
   const items = useMemo(() => data?.result ?? [], [data]);
 
-  const isUnread = (n) => profile?._id && !n.seenBy?.includes(profile._id);
+  // `isRead` from the API (older servers sent `seenBy`).
+  const isUnread = (n) => (typeof n.isRead === "boolean" ? !n.isRead : Boolean(profile?._id) && !n.seenBy?.includes(profile._id));
   const unreadCount = items.filter(isUnread).length;
 
   // Opening the page marks everything as read (after a short delay so unread items are visible first).

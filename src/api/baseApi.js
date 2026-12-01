@@ -38,6 +38,7 @@ export const TAGS = Object.freeze({
   Station: "Station",
   Live: "Live",
   Notification: "Notification",
+  Broadcast: "Broadcast",
 });
 
 export const baseApi = createApi({
