@@ -36,6 +36,16 @@ export const adminApi = baseApi.injectEndpoints({
       query: () => ({ url: "/notification/see-notifications", method: "PATCH" }),
       invalidatesTags: [{ type: TAGS.Notification, id: "LIST" }],
     }),
+    // Announcements: inbox + push to many users, delivered in the background by the server.
+    getBroadcasts: build.query({
+      query: (params) => `/notification/broadcasts${toQueryString(params)}`,
+      transformResponse: unwrapData,
+      providesTags: listTags(TAGS.Broadcast),
+    }),
+    createBroadcast: build.mutation({
+      query: (body) => ({ url: "/notification/broadcast", method: "POST", body }),
+      invalidatesTags: [{ type: TAGS.Broadcast, id: "LIST" }],
+    }),
     deleteNotification: build.mutation({
       query: (id) => ({ url: `/notification/delete-notification/${id}`, method: "DELETE" }),
       invalidatesTags: [{ type: TAGS.Notification, id: "LIST" }],
@@ -86,6 +96,8 @@ export const adminApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useGetBroadcastsQuery,
+  useCreateBroadcastMutation,
   useGetDashboardStatsQuery,
   useGetGrowthChartQuery,
   useGetReportsQuery,

@@ -6,6 +6,7 @@ import {
   FolderTree,
   Image,
   LayoutDashboard,
+  Megaphone,
   Mic,
   Radio,
   RadioTower,
@@ -61,6 +62,7 @@ export const NAV_SECTIONS = [
     title: "System",
     items: [
       { key: "notifications", label: "Notifications", icon: Bell, path: "/notifications" },
+      { key: "announcements", label: "Announcements", icon: Megaphone, path: "/announcements" },
       {
         key: "content",
         label: "Legal & Help",

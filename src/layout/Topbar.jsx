@@ -19,6 +19,8 @@ const Topbar = ({ onOpenMenu, onLogout }) => {
   );
 
   const unread = useMemo(() => {
+    // The server sends the exact unread total; older servers only sent `seenBy`.
+    if (typeof notifications?.meta?.unreadCount === "number") return notifications.meta.unreadCount;
     if (!profile?._id) return 0;
     return (notifications?.result ?? []).filter((n) => !n.seenBy?.includes(profile._id)).length;
   }, [notifications, profile?._id]);

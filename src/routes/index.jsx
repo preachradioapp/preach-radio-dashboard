@@ -23,6 +23,7 @@ const CategoriesPage = lazy(() => import("../pages/catalog/CategoriesPage"));
 const SubcategoriesPage = lazy(() => import("../pages/catalog/SubcategoriesPage"));
 const BannersPage = lazy(() => import("../pages/catalog/BannersPage"));
 const NotificationsPage = lazy(() => import("../pages/system/NotificationsPage"));
+const AnnouncementsPage = lazy(() => import("../pages/system/AnnouncementsPage"));
 const ContentEditorPage = lazy(() => import("../pages/system/ContentEditorPage"));
 const FaqPage = lazy(() => import("../pages/system/FaqPage"));
 const SupportContactPage = lazy(() => import("../pages/system/SupportContactPage"));
@@ -82,6 +83,7 @@ export const router = createBrowserRouter([
       { path: "station", element: <StationPage /> },
       { path: "live", element: <LivePage /> },
       { path: "notifications", element: <NotificationsPage /> },
+      { path: "announcements", element: <AnnouncementsPage /> },
       { path: "content/terms", element: <ContentEditorPage key="terms" pageKey="terms" /> },
       { path: "content/privacy", element: <ContentEditorPage key="privacy" pageKey="privacy" /> },
       { path: "content/about", element: <ContentEditorPage key="about" pageKey="about" /> },
