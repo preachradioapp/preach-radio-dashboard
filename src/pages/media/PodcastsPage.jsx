@@ -9,7 +9,7 @@ import { CardGridSkeleton, EmptyState, ErrorState } from "../../components/ui/St
 import Surface from "../../components/ui/Surface";
 import { useListParams } from "../../hooks/useListParams";
 import { formatNumber, fromNow, podcastDurationLabel } from "../../lib/format";
-import { CONVERTING_POLL_MS, isConverting, isVideoPodcast } from "../../lib/media";
+import { CONVERTING_POLL_MS, categoryNames, isConverting, isVideoPodcast } from "../../lib/media";
 import ProcessingBadge from "../../components/ProcessingBadge";
 import PodcastActions from "./PodcastActions";
 import PodcastFormModal from "./PodcastFormModal";
@@ -110,7 +110,7 @@ const PodcastsPage = () => {
                   </span>
                 </button>
                 <div className="flex flex-1 flex-col p-4">
-                  <div className="text-xs font-medium text-brand">{p.category?.name}</div>
+                  <div className="text-xs font-medium text-brand">{categoryNames(p)}</div>
                   <h3 className="mt-1 line-clamp-2 text-[15px] font-semibold leading-snug text-ink">{p.title}</h3>
                   <div className="mt-1 truncate text-xs text-muted">
                     {p.creator?.name || p.station?.name || "Station"} · {fromNow(p.createdAt)}

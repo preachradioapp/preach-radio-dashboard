@@ -19,3 +19,20 @@ export const isConverting = (podcast) => ["queued", "processing"].includes(proce
 
 /** How often lists refresh while something is converting. */
 export const CONVERTING_POLL_MS = 15000;
+
+/** All categories of a podcast; older records only carry the single legacy `category`. */
+export const podcastCategories = (p) => (p?.categories?.length ? p.categories : p?.category ? [p.category] : []);
+
+/** All sub-categories of a podcast; older records only carry the single legacy `subCategory`. */
+export const podcastSubCategories = (p) => (p?.subCategories?.length ? p.subCategories : p?.subCategory ? [p.subCategory] : []);
+
+const names = (list) => list.map((c) => c?.name).filter(Boolean);
+
+/** "Faith · Hope" */
+export const categoryNames = (p) => names(podcastCategories(p)).join(" · ");
+
+/** "Faith · Hope / Prayer · Grace" (sub-categories after the slash, when there are any). */
+export const categoryPath = (p) => {
+  const subs = names(podcastSubCategories(p)).join(" · ");
+  return [categoryNames(p), subs].filter(Boolean).join(" / ");
+};

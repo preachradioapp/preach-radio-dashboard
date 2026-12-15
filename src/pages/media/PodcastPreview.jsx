@@ -4,7 +4,7 @@ import { useGetPodcastQuery } from "../../api/mediaApi";
 import { ErrorState } from "../../components/ui/States";
 import UserCell from "../../components/ui/UserCell";
 import { formatDate, formatNumber, podcastDurationLabel } from "../../lib/format";
-import { isVideoPodcast } from "../../lib/media";
+import { categoryPath, isVideoPodcast } from "../../lib/media";
 import CoverImage from "../../components/ui/CoverImage";
 import MediaPlayer from "../../components/MediaPlayer";
 import { ProcessingNotice } from "../../components/ProcessingBadge";
@@ -51,7 +51,7 @@ const PodcastPreview = ({ podcastId, onClose }) => {
             colon={false}
             labelStyle={{ color: "#6B6B76" }}
             items={[
-              { key: "cat", label: "Category", children: [p.category?.name, p.subCategory?.name].filter(Boolean).join(" / ") || "—" },
+              { key: "cat", label: "Category", children: categoryPath(p) || "—" },
               ...(p.type === "clip"
                 ? [{ key: "source", label: "Cut from", children: p.sourcePodcast?.title || "—", span: 2 }]
                 : []),
