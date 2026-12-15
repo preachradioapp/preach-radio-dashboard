@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from "react";
 import { Button, List, Pagination, Skeleton } from "antd";
+import { useNavigate } from "react-router-dom";
 import { Bell, BellOff, CheckCheck, Trash2 } from "lucide-react";
 import {
   useDeleteNotificationMutation,
@@ -22,6 +23,7 @@ const NotificationsPage = () => {
   const [markSeen, { isLoading: marking }] = useMarkNotificationsSeenMutation();
   const [deleteNotification, deleteState] = useDeleteNotificationMutation();
   const run = useAction();
+  const navigate = useNavigate();
   const items = useMemo(() => data?.result ?? [], [data]);
 
   // `isRead` from the API (older servers sent `seenBy`).
@@ -63,6 +65,7 @@ const NotificationsPage = () => {
             dataSource={items}
             renderItem={(n) => {
               const unread = isUnread(n);
+              const seriesId = n.data?.entity === "SERIES" ? n.data.entityId : null;
               return (
                 <List.Item
                   className={`!px-5 !py-4 ${unread ? "bg-brand-50/40" : ""}`}
@@ -84,6 +87,11 @@ const NotificationsPage = () => {
                       <Bell size={16} />
                     </span>
                     <div className="min-w-0">
+                      {seriesId && (
+                        <Button type="link" size="small" className="float-right !px-0" onClick={() => navigate(`/series?view=${seriesId}`)}>
+                          View series
+                        </Button>
+                      )}
                       <div className={`text-sm ${unread ? "font-semibold text-ink" : "font-medium text-ink-soft"}`}>{n.title}</div>
                       <p className="mt-0.5 text-sm text-muted">{n.message}</p>
                       <div className="mt-1 text-xs text-muted" title={formatDateTime(n.createdAt)}>

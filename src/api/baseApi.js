@@ -31,6 +31,7 @@ export const TAGS = Object.freeze({
   SubCategory: "SubCategory",
   Podcast: "Podcast",
   Album: "Album",
+  Series: "Series",
   Banner: "Banner",
   Report: "Report",
   Content: "Content",
