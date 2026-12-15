@@ -2,6 +2,7 @@ import {
   Bell,
   Clapperboard,
   Disc3,
+  Library,
   FileText,
   FolderTree,
   Image,
@@ -38,6 +39,7 @@ export const NAV_SECTIONS = [
     items: [
       { key: "podcasts", label: "Podcasts", icon: Mic, path: "/podcasts" },
       { key: "reels", label: "Preach Clips", icon: Clapperboard, path: "/reels" },
+      { key: "series", label: "Series", icon: Library, path: "/series" },
       { key: "albums", label: "Albums", icon: Disc3, path: "/albums" },
       {
         key: "categories",

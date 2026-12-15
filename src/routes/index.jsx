@@ -17,6 +17,7 @@ const PodcastsPage = lazy(() => import("../pages/media/PodcastsPage"));
 const ReelsPage = lazy(() => import("../pages/media/ReelsPage"));
 const StationPage = lazy(() => import("../pages/media/StationPage"));
 const LivePage = lazy(() => import("../pages/media/LivePage"));
+const SeriesPage = lazy(() => import("../pages/catalog/SeriesPage"));
 const AlbumsPage = lazy(() => import("../pages/catalog/AlbumsPage"));
 const AlbumDetailPage = lazy(() => import("../pages/catalog/AlbumDetailPage"));
 const CategoriesPage = lazy(() => import("../pages/catalog/CategoriesPage"));
@@ -75,6 +76,7 @@ export const router = createBrowserRouter([
       { path: "reports", element: <ReportsPage /> },
       { path: "podcasts", element: <PodcastsPage /> },
       { path: "reels", element: <ReelsPage /> },
+      { path: "series", element: <SeriesPage /> },
       { path: "albums", element: <AlbumsPage /> },
       { path: "albums/:id", element: <AlbumDetailPage /> },
       { path: "categories", element: <CategoriesPage /> },
