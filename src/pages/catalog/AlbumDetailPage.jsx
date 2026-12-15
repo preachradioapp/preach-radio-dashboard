@@ -9,6 +9,7 @@ import { EmptyState, ErrorState } from "../../components/ui/States";
 import Surface from "../../components/ui/Surface";
 import { useAction } from "../../hooks/useAction";
 import { formatDate, pluralize } from "../../lib/format";
+import { categoryNames, podcastSubCategories } from "../../lib/media";
 import PodcastPreview from "../media/PodcastPreview";
 import AlbumFormModal from "./AlbumFormModal";
 import CoverImage from "../../components/ui/CoverImage";
@@ -98,7 +99,7 @@ const AlbumDetailPage = () => {
                     <div className="min-w-0">
                       <div className="truncate font-medium text-ink">{p.title}</div>
                       <div className="truncate text-xs text-muted">
-                        {[p.category?.name, p.subCategory?.name, p.creator?.name].filter(Boolean).join(" · ")}
+                        {[categoryNames(p), podcastSubCategories(p).map((s) => s.name).join(" · "), p.creator?.name].filter(Boolean).join(" · ")}
                       </div>
                     </div>
                   </div>

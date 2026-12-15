@@ -5,7 +5,7 @@ import { Bookmark, CalendarDays, ChevronLeft, ChevronRight, Eye, Heart, MessageC
 import { useGetPodcastQuery } from "../../api/mediaApi";
 import UserCell from "../../components/ui/UserCell";
 import { formatDate, formatNumber, podcastDurationLabel } from "../../lib/format";
-import { isVideoPodcast } from "../../lib/media";
+import { categoryPath, isVideoPodcast } from "../../lib/media";
 import PodcastActions from "./PodcastActions";
 import MediaPlayer from "../../components/MediaPlayer";
 import { ProcessingNotice } from "../../components/ProcessingBadge";
@@ -152,7 +152,7 @@ const ClipPlayerModal = ({ clips, index, onIndexChange, onClose, onEdit }) => {
 
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
               <dt className="text-muted">Category</dt>
-              <dd className="m-0 text-ink">{[clip.category?.name, clip.subCategory?.name].filter(Boolean).join(" / ") || "—"}</dd>
+              <dd className="m-0 text-ink">{categoryPath(clip) || "—"}</dd>
               {clip.sourcePodcast && (
                 <>
                   <dt className="text-muted">Cut from</dt>

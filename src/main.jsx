@@ -10,7 +10,7 @@ import { router } from "./routes";
 import { antdTheme } from "./theme/theme";
 import { PageLoader } from "./components/ui/States";
 import "./index.css";
-
+// create root 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <Provider store={store}>

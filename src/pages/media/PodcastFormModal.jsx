@@ -8,7 +8,7 @@ import ImageUpload from "../../components/ui/ImageUpload";
 import LocationField from "../../components/LocationField";
 import PodcastPicker from "../../components/PodcastPicker";
 import { fromGeoPoint, locationRule, toGeoPoint } from "../../lib/geo";
-import { CLIP_MAX_SECONDS, isVideoPodcast } from "../../lib/media";
+import { CLIP_MAX_SECONDS, isVideoPodcast, podcastCategories, podcastSubCategories } from "../../lib/media";
 import { useAction } from "../../hooks/useAction";
 import { useCategoryOptions } from "../../hooks/useCategoryOptions";
 import { readMediaInfo, useS3Upload } from "../../hooks/useS3Upload";
@@ -30,7 +30,7 @@ const hasLocation = (l) => Boolean(l?.address?.trim()) && Number.isFinite(l?.lat
 const PodcastFormModal = ({ open, podcast, onClose, type: pageType }) => {
   const isEdit = Boolean(podcast?._id);
   const { data: station } = useGetStationQuery(undefined, { skip: !open });
-  const { options: categoryOptions, subOptionsFor, isLoading: categoriesLoading } = useCategoryOptions();
+  const { categories, options: categoryOptions, isLoading: categoriesLoading } = useCategoryOptions();
   const [createPodcast] = useCreatePodcastMutation();
   const [updatePodcast] = useUpdatePodcastMutation();
   const upload = useS3Upload();
@@ -49,8 +49,8 @@ const PodcastFormModal = ({ open, podcast, onClose, type: pageType }) => {
         cover: podcast.coverImage,
         title: podcast.title,
         description: podcast.description,
-        category: podcast.category?._id,
-        subCategory: podcast.subCategory?._id,
+        categories: podcastCategories(podcast).map(idOf),
+        subCategories: podcastSubCategories(podcast).map(idOf),
         tags: podcast.tags ?? [],
         sourcePodcast: idOf(podcast.sourcePodcast) ?? undefined,
         location: fromGeoPoint(podcast.address, podcast.location),
@@ -59,19 +59,23 @@ const PodcastFormModal = ({ open, podcast, onClose, type: pageType }) => {
         type: pageType,
         kind: pageType === "clip" ? "video" : "audio",
         tags: [],
+        categories: [],
+        subCategories: [],
         // station content defaults to the station's location
         location: station ? fromGeoPoint(station.address, station.location) : { address: "" },
       };
 
   const handleSubmit = async (values) => {
     setUploadError(null);
-    const { type, kind, media, cover, title, description, category, subCategory, tags, location, sourcePodcast } = values;
+    const { type, kind, media, cover, title, description, categories, subCategories, tags, location, sourcePodcast } = values;
     const isClip = type === "clip";
     const base = {
       title: title.trim(),
       description: description.trim(),
-      category,
-      subCategory,
+      categories,
+      subCategories: subCategories ?? [],
+      // legacy field, kept for older servers
+      category: categories[0],
       tags: (tags ?? []).map((t) => t.trim()).filter(Boolean),
       // Episodes always have a location; clips only if one was entered.
       ...(!isClip || hasLocation(location)
@@ -118,7 +122,14 @@ const PodcastFormModal = ({ open, podcast, onClose, type: pageType }) => {
       const changes = {};
       Object.entries(base).forEach(([key, val]) => {
         const before = key === "location" ? toGeoPoint(fromGeoPoint(podcast.address, podcast.location)) : podcast[key];
-        const prev = key === "category" || key === "subCategory" ? before?._id : before;
+        const prev =
+          key === "categories"
+            ? podcastCategories(podcast).map(idOf)
+            : key === "subCategories"
+              ? podcastSubCategories(podcast).map(idOf)
+              : key === "category"
+                ? podcastCategories(podcast).map(idOf)[0]
+                : before;
         const changed = Array.isArray(val)
           ? !sameArray(val, prev)
           : key === "location"
@@ -269,34 +280,41 @@ const PodcastFormModal = ({ open, podcast, onClose, type: pageType }) => {
             }
           </Form.Item>
 
-          <div className="grid gap-x-5 sm:grid-cols-2">
-            <Form.Item name="category" label="Category" rules={[{ required: true, message: "Choose a category" }]}>
-              <Select
-                showSearch
-                optionFilterProp="label"
-                loading={categoriesLoading}
-                options={categoryOptions}
-                placeholder="Choose a category"
-                onChange={() => form.setFieldValue("subCategory", undefined)}
-              />
-            </Form.Item>
-            <Form.Item noStyle shouldUpdate={(a, b) => a.category !== b.category}>
-              {({ getFieldValue }) => {
-                const subOptions = subOptionsFor(getFieldValue("category"));
-                return (
-                  <Form.Item name="subCategory" label="Subcategory" rules={[{ required: true, message: "Choose a subcategory" }]}>
-                    <Select
-                      showSearch
-                      optionFilterProp="label"
-                      options={subOptions}
-                      disabled={!getFieldValue("category")}
-                      placeholder={getFieldValue("category") && !subOptions.length ? "No subcategories in this category" : "Choose a subcategory"}
-                    />
-                  </Form.Item>
-                );
+          <Form.Item name="categories" label="Categories" rules={[{ required: true, type: "array", min: 1, message: "Choose at least one category" }]}>
+            <Select
+              mode="multiple"
+              showSearch
+              optionFilterProp="label"
+              loading={categoriesLoading}
+              options={categoryOptions}
+              placeholder="Choose one or more categories"
+              onChange={(ids) => {
+                // drop sub-categories whose category was removed
+                const allowed = new Set(categories.filter((c) => ids.includes(c._id)).flatMap((c) => (c.subcategories ?? []).map((s) => s._id)));
+                form.setFieldValue("subCategories", (form.getFieldValue("subCategories") ?? []).filter((id) => allowed.has(id)));
               }}
-            </Form.Item>
-          </div>
+            />
+          </Form.Item>
+          <Form.Item noStyle shouldUpdate={(a, b) => a.categories !== b.categories}>
+            {({ getFieldValue }) => {
+              const chosen = getFieldValue("categories") ?? [];
+              const groups = categories
+                .filter((c) => chosen.includes(c._id) && c.subcategories?.length)
+                .map((c) => ({ label: c.name, options: c.subcategories.map((s) => ({ value: s._id, label: s.name })) }));
+              return (
+                <Form.Item name="subCategories" label={<span>Subcategories <span className="font-normal text-muted">(optional)</span></span>}>
+                  <Select
+                    mode="multiple"
+                    showSearch
+                    optionFilterProp="label"
+                    options={groups}
+                    disabled={!chosen.length}
+                    placeholder={chosen.length && !groups.length ? "No subcategories in the chosen categories" : "Choose subcategories"}
+                  />
+                </Form.Item>
+              );
+            }}
+          </Form.Item>
 
           <Form.Item name="tags" label="Tags">
             <Select mode="tags" tokenSeparators={[","]} open={false} suffixIcon={null} placeholder="Type a tag and press Enter" />
